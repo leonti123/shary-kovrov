@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Воздушное Настроение • Гелиевые шары в Коврове</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#fffaf5">
+<link rel="icon" href="img/logo.jpg"><link rel="preload" href="img/goat.webp" as="image">
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="catalog.js?v=3"></script><script defer src="app.js?v=3"></script>
+</head>
+<body id="top">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<path id="phone" d="M5 3l4 4-2 3q2 5 7 7l3-2 4 4-2 3Q6 21 2 6Z"/>
+<path id="star" d="M10 3Q11 12 20 12Q11 13 10 22Q9 13 1 12Q9 11 10 3ZM20 1v6m-3-3h6"/>
+<path id="van" d="M3 16V5h12v11H8m7-8h4l4 5v3h-2m-6 0h2M1 9h6m-6 3h4M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m13 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/>
+<path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+<path id="close" d="M5 5l14 14m0-14L5 19"/>
+<path id="bag" d="M4 7h16l1 14H3ZM8 10V6a4 4 0 0 1 8 0v4"/>
+<path id="search" d="M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/>
+<path id="menu" d="M2 6h20M2 12h20M2 18h20"/>
+</defs></svg>
+<div class="demo">Демо сайта · Тестовые заявки получит разработчик</div>
+<header><div class="wrap bar">
+<a class="brand" href="#top"><img src="img/logo.jpg" alt="">Воздушное<br>Настроение</a>
+<nav><a href="#catalog">Каталог</a><button data-build>Конструктор</button><a href="#gallery">Работы</a><a href="#delivery">Доставка</a><a href="#reviews">Отзывы</a><a href="#contacts">Контакты</a></nav>
+<a href="tel:+79913196824" aria-label="Позвонить +7 991 319-68-24" class="tel"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#phone"/></svg><span>+7 991 319-68-24</span></a>
+<button class="basket" data-cart aria-label="Открыть заказ"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bag"/></svg><b>0</b></button>
+<button class="burger" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#menu"/></svg></button>
+</div></header>
+<main>
+<section class="hero">
+<svg viewBox="0 0 1440 630" preserveAspectRatio="none" class="wave" aria-hidden="true"><path fill="#aff0ef" d="M0 0h1440v630H0z"/><path fill="url(#peach)" stroke="white" stroke-width="3" d="M-25 55C260 -74 374 90 712 13S1170 5 1212 234S1047 676 659 562S151 696 -25 574Z"/><defs><linearGradient id="peach" x2="1" y2=".3"><stop stop-color="#fff5ed"/><stop offset="1" stop-color="#ffddd4"/></linearGradient></defs></svg>
+<div class="wrap scene">
+<div class="copy">
+<h1>Гелиевые шары<br><em>в Коврове</em></h1>
+<p>Выберите героя и соберите к&nbsp;нему фонтан из шаров. Сравните два набора рядом.</p>
+<div class="actions"><button class="primary" data-build><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg>Собрать свой набор</button><a href="#catalog">В каталог <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+</div>
+<div class="stage"><div id="showcase"></div><div class="tag"><span></span><svg viewBox="0 0 100 50"><path d="M88 8Q79 55 15 33m15 15L12 32l25-9"/></svg></div></div>
+<div class="choose"><div class="figures" id="heroes"></div><span>Выберите героя</span></div>
+</div></section>
+<div class="strip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#van"/></svg><strong>Доставка по Коврову от 300&nbsp;₽</strong><a href="#delivery">Условия <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<section class="wrap section" id="catalog">
+<div class="line"><h2>Каталог шаров</h2><label class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#search"/></svg><input type="search" placeholder="Найти шары" aria-label="Поиск по каталогу"></label></div>
+<div class="filters"></div><div class="mobileFilter"><select aria-label="Категория шаров" id="category"></select></div><div class="line sort"><span id="amount" aria-live="polite"></span><select aria-label="Сортировка"><option>По умолчанию</option><option>Сначала дешевле</option><option>Сначала дороже</option></select></div>
+<div class="items"></div><div class="more"><button class="outline" id="more"></button></div>
+</section>
+<section id="gallery" class="gallery">
+<div class="wrap section">
+<div class="line"><h2>Наборы с гелием</h2><div class="turns"><button data-shift="-1" aria-label="Предыдущая работа"><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></button><button data-shift="1" aria-label="Следующая работа"><svg viewBox="0 0 24 24"><use href="#arrow"/></svg></button></div></div>
+<div class="reel" aria-label="Наборы гелиевых шаров"></div>
+</div></section>
+<section class="about" id="about"><div class="wrap section intro">
+<div class="prints">
+<img class="portrait" src="img/ivory.webp" alt="Шары в оттенках шоколада и айвори" width="1050" height="1400">
+<button class="award" data-award aria-label="Посмотреть фотографию с награждения"><img src="img/prize.webp" alt="Грамота и награда «Сделано в Коврове 2026»" width="1080" height="810"><span>На ярмарке в Коврове ↗</span></button>
+</div>
+<div class="bio">
+<h2>Меня зовут <em>Мария</em></h2>
+<p>Я собираю наборы гелиевых шаров в Коврове. На выписку можно выбрать пастельные шары с серебряными звёздами, а на день рождения добавить к фонтану цифру или любимого героя.</p>
+<p>В 2026 году мы впервые участвовали в ярмарке «Сделано в Коврове» и победили в своей номинации.</p>
+<div class="ask"><svg viewBox="0 0 24 24"><use href="#star"/></svg><span>Расскажите, кого хотите удивить. Подберу шары под ваш праздник и бюджет.</span></div>
+<button class="primary" data-cart>Подобрать шары <svg viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
+</div></div></section>
+<section class="wash" id="delivery"><div class="wrap section delivery">
+<div><h2>Доставка и заказ</h2><p>Выберите шары поштучно или добавьте в заказ целый набор. Укажите дату и время. Я перезвоню, чтобы согласовать состав, стоимость и доставку.</p><button class="primary" data-cart>Оставить заявку <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+<div class="faq">
+<details open><summary>Сколько стоит доставка?</summary><p>По Коврову от 300&nbsp;₽. При заказе от 3&nbsp;000&nbsp;₽ привезу по городу бесплатно. По Ковровскому району и в Доброград стоимость зависит от расстояния.</p></details>
+<details><summary>Можно выбрать точное время?</summary><p>Укажите желаемые дату и время в заявке. Я проверю, свободно ли это время, и подтвержу его по телефону.</p></details>
+<details><summary>Можно изменить надпись или цифру?</summary><p>Укажите имя, возраст или текст в пожеланиях к заказу. Подберём цвет и размер шара, уточним итоговую стоимость.</p></details>
+<details><summary>Как оплатить заказ?</summary><p>Наличными при получении или переводом. При отправке заявки на сайте деньги не списываются.</p></details>
+</div></div></section>
+<section class="wrap section" id="reviews"><div class="line"><h2>Отзывы покупателей</h2><a href="https://vk.ru/reviews-222012339" target="_blank" rel="noopener">★ 5,0 · 3 отзыва в ВК ↗</a></div>
+<div class="quotes"><blockquote>«Спустя 3 дня шары не потеряли форму, все выглядит просто супер»<cite>Alina Romanova</cite></blockquote>
+<blockquote>«Заказывали шары на выписку, очень понравилось общение и обратная связь, а уж итог был просто прекрасен сделали в точности как просили, спасибо большое»<cite>Яна Миронова</cite></blockquote>
+<blockquote>«Не первый раз заказываем шары, все отлично. и доставка вовремя»<cite>Кристина Рыбкина</cite></blockquote></div></section>
+</main>
+<footer id="contacts"><div class="wrap"><a class="brand" href="#top"><img src="img/logo.jpg" alt="">Воздушное<br>Настроение</a><span>Ковров, Муромский проезд, 1</span><a href="tel:+79913196824">+7 991 319-68-24</a><a class="outline" href="https://vk.ru/vozdushnoenastroenie_kovrov" target="_blank" rel="noopener">Группа ВКонтакте ↗</a></div></footer>
+
+<dialog id="modal" aria-labelledby="heading"><button class="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#close"/></svg></button><div id="content"></div></dialog>
+</body></html>
