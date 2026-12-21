@@ -265,3 +265,14 @@ dialog:has(form) .close{position:absolute;right:0;top:0;float:none}
 }
 
 #choose{margin-bottom:14px}
+
+.social-links{display:flex;align-items:center;gap:12px;max-width:100%}
+@media(min-width:741px) and (max-width:1200px){
+ footer .wrap:has(.social-links a+a){display:grid;grid-template-columns:auto auto;row-gap:26px}
+ footer .wrap:has(.social-links a+a)>span,.social-links{justify-self:end}
+}
+@media(max-width:740px){
+ .social-links{gap:10px}
+ .social-links .outline{font-size:15px;padding:12px 17px}
+}
+@media(max-width:360px){.social-links .outline{font-size:14px;padding-inline:12px}}

@@ -31,7 +31,7 @@ const dial='tel:+'+contacts.phone.replace(/\D/g,'').replace(/^(?:8(?=\d{10}$)|(?
  qs('footer .outline').href=contacts.vk
  qs('#reviews a').href=contacts.reviews
  if(contacts.avito){
-   const a=qs('footer .outline').cloneNode(false);a.textContent='Авито ↗';a.href=contacts.avito;qs('footer .wrap').append(a)
+   const a=qs('footer .outline').cloneNode(false);a.textContent='Авито ↗';a.href=contacts.avito;qs('footer .social-links').append(a)
  }
  qs('.strip strong').textContent=T.shipping+' '+feeText.toLowerCase()
  qs('.find input').placeholder=T.search
