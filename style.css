@@ -276,3 +276,30 @@ dialog:has(form) .close{position:absolute;right:0;top:0;float:none}
  .social-links .outline{font-size:15px;padding:12px 17px}
 }
 @media(max-width:360px){.social-links .outline{font-size:14px;padding-inline:12px}}
+
+/* Стоимость фонтана */
+.heroChoice,.setOptions,#quote>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.heroChoice,.setOptions{margin:12px 0 8px}
+.heroChoice{margin-top:0}
+.heroChoice h3,.setOptions h3{margin:0;overflow-wrap:anywhere}
+#omit,#compare{color:var(--teal);font-size:14px;font-weight:850;text-decoration:underline;text-underline-offset:3px}
+#omit{flex-shrink:0;min-height:36px}
+#compare{display:block;margin:14px auto 0;min-height:32px}
+#finish{background:white;border:1px solid var(--line);border-radius:16px;padding:7px 10px;font-size:15px;font-weight:800}
+#quote{background:#d6f6f2;border-radius:17px;padding:10px 16px;font-size:16px;line-height:1.35}
+#quote strong{font-size:21px;white-space:nowrap}
+#quote small,#quote span,.picker p strong{display:block;font-size:14px}
+.picker p strong{margin-top:5px}
+#quote small{margin-top:3px;font-weight:800}
+@media(max-width:740px){
+ .picker.single .art{height:clamp(115px,20dvh,186px)}
+ .heroChoice,.setOptions{margin:6px 0 8px}
+ .heroChoice h3,.setOptions h3{margin:0;font-size:15px}
+ #content:has(.builder){padding-top:21px}
+ #quote{padding:9px 13px}
+}
+.numbers button[aria-pressed=true]:hover{background:var(--ink)}
+@media(max-width:350px){
+ .swatches{justify-content:space-between;gap:4px}
+ .swatches button{width:calc((100% - 24px)/7);height:auto;aspect-ratio:1}
+}

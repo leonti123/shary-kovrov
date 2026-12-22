@@ -15,7 +15,10 @@ const forms=[
 ]
 forms.forEach((f,i)=>f[0]=original.heroes[i].name)
 const colors=[['Красный','#dc1924'],['Золотой','#d6a049'],['Розовый','#f498b3'],['Голубой','#7db7e7'],['Бирюзовый','#0ebbbc'],['Белый','#fffdf6'],['Чёрный','#242235']]
-let serial=0, settings={hero:0,num:5,colors:[0,1]}, saved=null
+// Use the editable per-balloon prices, never the price of an entire photo set.
+const finishes=[['10532520','Пастель'],['10533197','Металлик'],['10532958','Хром']]
+const defaultSet=hero=>({hero,num:5,colors:[[0,1],[1,5],[1,0],[3,5],[6,1]][hero],finish:0})
+let serial=0, settings=defaultSet(0), saved=null
 function figure(i,mode='face'){
  const [label,pic,view,w,h,path,face]=forms[i],id='cut'+serial++,full=mode==='full'
  if(original.heroes[i].img)return `<svg class="art" role="img" aria-label="${esc(label)}" viewBox="0 0 360 420"><image href="${picURL(original.heroes[i].img)}" width="360" height="420" preserveAspectRatio="xMidYMid meet"/></svg>`
@@ -66,18 +69,35 @@ function preview(s){
    balls+=`<g transform="translate(${x} ${y}) rotate(${angle*180/Math.PI+(metallic?0:-6)})">
     <path d="M${metallic?0:-12} 52l-4 9 10 1-4-10" fill="${r}"/>${photo}</g>`
  })
- return `<svg class="art composition" viewBox="0 0 427 420" aria-label="${esc(desc(s))}" role="img">
+ return `<svg class="art composition" viewBox="0 0 ${s.hero<0?220:427} 420" aria-label="${esc(desc(s))}" role="img">
  <defs>${palette}
  <clipPath id="${key}shape"><path d="M82 301C59 300 38 257 20 217C-7 152 36 78 103 78C157 78 202 118 199 180C197 235 146 274 107 296Q96 303 82 301Z"/></clipPath>
  <clipPath id="${key}gold"><path d="M369 166C355 161 334 148 335 125C335 103 349 86 368 86C391 86 404 106 403 125C401 147 383 159 369 166Z"/></clipPath>
- </defs><g stroke="#837065" fill="none">${ties}<path d="M112 395q-28-18-22-4t39 0q1-14-17 4l-10 25m10-25 16 26" stroke-width="3" stroke="${colors[s.colors[0]][1]}"/><path d="M316 208Q318 330 316 420" stroke-width="1.6"/></g>
- ${balls}${figure(s.hero,'main').replace('<svg ','<svg x="215" y="46" width="201" height="318" style="overflow:hidden" ')}</svg>`
+ </defs><g stroke="#837065" fill="none">${ties}<path d="M112 395q-28-18-22-4t39 0q1-14-17 4l-10 25m10-25 16 26" stroke-width="3" stroke="${colors[s.colors[0]][1]}"/>${s.hero<0?'':'<path d="M316 208Q318 330 316 420" stroke-width="1.6"/>'}</g>
+ ${balls}${s.hero<0?'':figure(s.hero,'main').replace('<svg ','<svg x="215" y="46" width="201" height="318" style="overflow:hidden" ')}</svg>`
 }
-function desc(s){return forms[s.hero][0]+', фонтан из '+s.num+' шаров, '+s.colors.map(i=>colors[i][0].toLowerCase()).join(' + ')}
+function desc(s){
+ const name=s.hero<0?'Без фигурки':forms[s.hero][0]
+ return name+', фонтан из '+s.num+' шаров ('+finishes[s.finish][1]+'), '+s.colors.map(i=>colors[i][0].toLowerCase()).join(' + ')
+}
+function quote(s){
+ const [ref,type]=finishes[s.finish]
+ const product=itemsLive.find(r=>r.ref===ref)
+ const unit=Number(product?.price)||0
+ const hero=s.hero<0?null:original.heroes[s.hero]
+ const extra=Number(hero?.price)||0
+ const missing=[!unit&&'шары',hero&&!extra&&'фигурку'].filter(Boolean).join(' и ')
+ const amount=unit*s.num+extra
+ const minimum=unit&&product.minimum?'от ':''
+ const cost=amount?minimum+money(amount):''
+ const label=!cost?'Цена по запросу':missing?(unit?'Только шары':'Только фигурка'):'Стоимость набора'
+ const formula=type+' · '+s.num+' × '+(unit?minimum+money(unit):'цена по запросу')+(extra?' + '+money(extra)+' за фигурку':'')
+ return {cost,missing,label,formula}
+}
 function show(){
  figures('#heroes',settings)
  $('#showcase').innerHTML=settings.hero===0&&settings.num===5&&settings.colors.join()==='0,1'?figure(0,'full'):preview(settings)
- $('.tag span').textContent=forms[settings.hero][0]
+ $('.tag span').textContent=forms[settings.hero]?.[0]||''
  $('.tag').hidden=!!settings.hero||settings.num!==5||settings.colors.join()!=='0,1'
 }
 show()
@@ -88,20 +108,31 @@ function openModal(html,big=false){
 }
 function builder(){
  openModal(`<h2 id="heading">${esc(T.builder)}</h2><div class="builder"><div class="picker"></div><div>
- <h3 id="who"></h3><div class="figures" id="people"></div>
- <h3>Сколько шаров в фонтане?</h3><div class="numbers"></div>
+ <div class="heroChoice"><h3 id="who"></h3><button id="omit">Без фигурки</button></div><div class="figures" id="people"></div>
+ <div class="setOptions"><h3>Шаров в фонтане</h3><select id="finish" aria-label="Вид шаров">${finishes.map(([,label],i)=>`<option value="${i}">${label}</option>`).join('')}</select></div><div class="numbers"></div>
  <h3>Цвета шаров · до трёх</h3><div class="swatches"></div>
  <p class="note" id="palette" aria-live="polite"></p>
- <button class="outline" id="compare"></button>
- <button class="primary" id="addSet">${esc(T.add)}</button></div></div>
+ <div id="quote" aria-live="polite"></div>
+ <button class="primary" id="addSet">${esc(T.add)}</button>
+ <button id="compare"></button></div></div>
  <p class="note">${esc(T.builderNote)}</p>`,true)
+ $('#finish').onchange=e=>{settings.finish=+e.target.value;refresh()}
  refresh()
+}
+function compared(s,id,title){
+ const q=quote(s)
+ return preview(s)+'<p>'+esc(desc(s))+'<strong>'+q.label+' '+q.cost+'</strong></p><button class="outline" id="'+id+'">'+title+'</button>'
 }
 function refresh(){
  const s=settings
  $('.picker').classList.toggle('single',!saved)
- $('.picker').innerHTML=(saved?`<div class="saved">${preview(saved)}<p>${esc(desc(saved))}</p><button class="outline" id="restore">Выбрать левый</button></div>`:'')+`<div>${preview(s)}${saved?'<p>'+esc(desc(s))+'</p><button class="outline" id="keep">Выбрать правый</button>':''}</div>`
- $('#who').textContent='Фигурка · '+forms[s.hero][0];figures('#people',s)
+ $('.picker').innerHTML=saved?`<div class="saved">${compared(saved,'restore','Выбрать левый')}</div><div>${compared(s,'keep','Выбрать правый')}</div>`:`<div>${preview(s)}</div>`
+ $('#who').textContent=s.hero<0?'Добавить фигурку':'Фигурка · '+forms[s.hero][0]
+ $('#omit').hidden=s.hero<0
+ figures('#people',s)
+ $('#finish').value=s.finish
+ const q=quote(s)
+ $('#quote').innerHTML=`<div><b>${q.label}</b><strong>${q.cost}</strong></div><span>${q.formula}</span>${q.missing?'<small>Цену на '+q.missing+' уточнит Мария.</small>':''}`
  $('.numbers').innerHTML=[3,5,7,9].map(n=>`<button data-num="${n}" aria-pressed="${s.num===n}">${n}</button>`).join('')
  $('.swatches').innerHTML=colors.map(([name,c],i)=>`<button title="${esc(name)}" aria-label="${esc(name)}" aria-pressed="${s.colors.includes(i)}" data-color="${i}" style="background:${c}"></button>`).join('')
  $('#palette').textContent=s.colors.map(i=>colors[i][0]).join(' + ')
@@ -183,7 +214,7 @@ function detail(i){
  const text=photoText(p),custom=id==='9477036'
  const media=pic?`<img src="${picURL(pic)}" alt="${esc(t)}">`:text?`<div id="letter">${inscription(text)}</div>`:''
  const msg=text?esc(T.letterNote):!pic&&itemsLive[i].cat.split(',').includes('g7')?'Рисунок и доступные цвета подтвердим при заказе.':esc(T.itemNote)
- openModal(`<div class="${media?'detail':''}">${media}<div><h2 id="heading">${esc(t)}</h2><strong class="price">${c||'Стоимость по запросу'}</strong>${d?'<p>'+esc(d)+'</p>':''}${custom?'<label class="personal">Текст на шаре<textarea rows="2" id="message" maxlength="48" required placeholder="С днём рождения, Маша!"></textarea></label>':''}<p class="note">${msg}</p><button class="primary" data-add="${i}">${esc(T.add)}</button>${hero>=0?`<button class="outline" data-change="${hero}">Собрать с этой фигуркой</button>`:''}</div></div>`,!!media)
+ openModal(`<div class="${media?'detail':''}">${media}<div><h2 id="heading">${esc(t)}</h2><strong class="price">${c||'Стоимость по запросу'}</strong>${d?'<p>'+esc(d)+'</p>':''}${custom?'<label class="personal">Текст на шаре<textarea rows="2" id="message" maxlength="48" required placeholder="С днём рождения, Маша!"></textarea></label>':''}<p class="note">${msg}</p><button class="primary" data-add="${i}">${esc(T.add)}</button>${hero>=0?`<button class="outline" data-change="${hero}">Рассчитать с этой фигуркой</button>`:''}</div></div>`,!!media)
  if(custom)$('#message').oninput=e=>{e.target.setCustomValidity('');$('#letter').innerHTML=inscription(clean(e.target.value)||text)}
 }
 let order=[],sending=false
@@ -200,9 +231,9 @@ function badge(){
  let n=order.reduce((a,b)=>a+b.qty,0)
  $('.basket b').textContent=n;document.body.classList.toggle('hasOrder',n>0);$('.basket').setAttribute('aria-label','Открыть заказ, позиций '+n)
 }
-function add(t,id,c='',pic='',set=null){
+function add(t,id,c='',pic='',set=null,missing=''){
  let found=order.find(r=>r.id===id&&r.t===t)
- if(found)found.qty++;else order.push({t,id,c,qty:1,pic,set})
+ if(found)found.qty++;else order.push({t,id,c,qty:1,pic,set,missing})
  cart()
 }
 function cart(){
@@ -214,8 +245,8 @@ function estimate(){
  let amount=0,unknown=0,minimum=false
  for(const item of order){
   const value=valueOfPrice(item.c)
-  if(!item.c)unknown+=item.qty
-  else {amount+=value*item.qty;minimum ||= item.c.startsWith('от ')}
+  if(!item.c||item.missing)unknown+=item.qty
+  if(item.c){amount+=value*item.qty;minimum ||= item.c.startsWith('от ')}
  }
  const local=fields.delivery.selectedIndex===0
  const fee=!local?null:amount>=threshold||!feeStart?0:unknown||minimum?null:feeStart
@@ -236,7 +267,7 @@ function totals(){
  <div><span>Доставка</span><b>${shipping}</b></div>
  ${total?`<div class="grand"><strong>Предварительно</strong><strong>${total}</strong></div>`:''}
  ${rest?'<small>'+rest+'</small>':''}
- ${unknown?'<small>В сумму не входят позиции с индивидуальным расчётом.</small>':''}`
+ ${unknown?'<small>В сумму входят только известные цены.</small>':''}`
 }
 fields.delivery.addEventListener('change',totals)
 function row(r,i){
@@ -244,7 +275,7 @@ function row(r,i){
  const inscriptionText=t.match(/^Надпись на шар «(.+)»$/)?.[1]
  const icon=inscriptionText?inscription(inscriptionText):pic?`<img src="${picURL(pic)}" alt="">`:set?preview(set):''
  const subtotal=c&&qty>1?(c.startsWith('от ')?'от ':'')+money(valueOfPrice(c)*qty):''
- return `<div class="basketrow">${icon?'<div class="mini">'+icon+'</div>':''}<div class="cartTitle"><b>${esc(t)}</b><span>${c||'Цена по запросу'}${subtotal?' × '+qty+' = '+subtotal:''}</span></div><div class="counter"><button data-delta="-1" data-i="${i}" aria-label="${qty===1?'Удалить':'Уменьшить'} ${esc(t)}">${qty===1?'×':'−'}</button>${qty}<button data-delta="1" data-i="${i}" aria-label="Добавить ещё ${esc(t)}">+</button></div></div>`
+ return `<div class="basketrow">${icon?'<div class="mini">'+icon+'</div>':''}<div class="cartTitle"><b>${esc(t)}</b><span>${c||'Цена по запросу'}${subtotal?' × '+qty+' = '+subtotal:''}${r.missing?' · цену на '+r.missing+' уточним':''}</span></div><div class="counter"><button data-delta="-1" data-i="${i}" aria-label="${qty===1?'Удалить':'Уменьшить'} ${esc(t)}">${qty===1?'×':'−'}</button>${qty}<button data-delta="1" data-i="${i}" aria-label="Добавить ещё ${esc(t)}">+</button></div></div>`
 }
 function rows(){
  badge()
@@ -258,7 +289,7 @@ form.onsubmit=async e=>{
  if(name.length<2||!/[а-яёa-z]/i.test(name))fields.name.setCustomValidity('Введите имя')
  if(!/^[+\d ()-]+$/.test(phone)||!/^([78])?\d{10}$/.test(phone.replace(/\D/g,'')))fields.phone.setCustomValidity('Проверьте номер телефона')
  if(!form.reportValidity())return
- let details=['Макет shary-kovrov',...order.map(r=>clean(r.t)+' ('+r.id+') × '+r.qty+(r.c?' · '+r.c:'')),v.day&&'Дата '+v.day.split('-').reverse().join('.'),v.hour&&'Время '+v.hour,clean(v.delivery),clean(estimate().label)].filter(Boolean).join(', ')
+ let details=['Макет shary-kovrov',...order.map(r=>clean(r.t)+' ('+r.id+') × '+r.qty+(r.c?' · '+r.c:'')+(r.missing?', уточнить цену на '+r.missing:'')),v.day&&'Дата '+v.day.split('-').reverse().join('.'),v.hour&&'Время '+v.hour,clean(v.delivery),clean(estimate().label)].filter(Boolean).join(', ')
  let btn=form.querySelector('button'),warning=form.querySelector('.warn')
  if(details.length>3000){warning.textContent='Разделите заказ на две заявки.';return}
  sending=true;warning.textContent='';btn.disabled=true;btn.textContent='Отправляем…';form.inert=true;$('#rows').inert=true;$('.close').disabled=true
@@ -292,7 +323,8 @@ document.addEventListener('click',e=>{
  if('shift'in d)shift(+d.shift)
  if('award'in d)award()
  if('example'in d){const [pic,title,,post]=gallery[+d.example];add('Набор «'+title+'»','пост '+post,'',pic)}
- if('hero'in d){settings.hero=+d.hero;if(!dialog.open){saved=null;settings.colors=[[0,1],[1,5],[1,0],[3,5],[6,1]][settings.hero];settings.num=5;}show();if(dialog.open)refresh();$(dialog.open?'#people [aria-pressed=true]':'#heroes [aria-pressed=true]').focus({preventScroll:true})}
+ if(b.id==='omit'){settings.hero=-1;refresh();$('#people button').focus({preventScroll:true})}
+ if('hero'in d){if(dialog.open){settings.hero=+d.hero;refresh()}else{saved=null;settings=defaultSet(+d.hero);show()}$(dialog.open?'#people [aria-pressed=true]':'#heroes [aria-pressed=true]').focus({preventScroll:true})}
  if('num'in d){settings.num=+d.num;refresh();$('.numbers [aria-pressed=true]').focus({preventScroll:true})}
  if('color'in d){
  let a=settings.colors,i=+d.color
@@ -301,11 +333,15 @@ document.addEventListener('click',e=>{
  }
  if(b.id==='compare'){if(saved)saved=null;else{saved=structuredClone(settings);settings.colors=settings.colors.join()==='3,5'?[0,1]:[3,5]}refresh()}
  if(b.id==='restore'||b.id==='keep'){if(b.id==='restore')settings=saved;saved=null;refresh()}
- if(b.id==='addSet'){add(desc(settings),'конструктор','','',structuredClone(settings));saved=null}
+ if(b.id==='addSet'){
+   const q=quote(settings)
+   add(desc(settings),'конструктор',q.cost,'',structuredClone(settings),q.missing)
+   saved=null
+ }
  if('group'in d){group=+d.group;limit=8;render();$('.filters [aria-pressed=true]').focus({preventScroll:true})}
  if(b.id==='more'){if(!$('.items .card')){group=-1;$('.find input').value='';limit=8}else limit+=12;render()}
  if('id'in d)detail(+d.id)
- if('change'in d){settings={hero:+d.change,num:5,colors:[[0,1],[1,5],[1,0],[3,5],[6,1]][+d.change]};saved=null;builder()}
+ if('change'in d){settings=defaultSet(+d.change);saved=null;builder()}
  if('add'in d){
    let [id,t,c,,pic]=products[d.add]
    if(id==='9477036'){
